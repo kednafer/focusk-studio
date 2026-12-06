@@ -19,6 +19,7 @@ export function Logo({
   priority = false,
   withWordmark = false,
   width = 132,
+  bg = "white",
 }: {
   src: LogoSrc;
   className?: string;
@@ -26,10 +27,20 @@ export function Logo({
   /** Exibe rótulo ao lado da marca (usado no rodapé). */
   withWordmark?: boolean;
   width?: number;
+  /** Cor de fundo do container da logo (padrão: branco). Use "transparent" se a logo já tiver fundo. */
+  bg?: string;
 }) {
   if (!src) {
     return <ProvisionalMark className={className} withWordmark={withWordmark} />;
   }
+
+  const bgColors: Record<string, string> = {
+    white: "bg-white",
+    graphite: "bg-graphite",
+    orange: "bg-orange",
+    pink: "bg-pink-50",
+    transparent: "bg-transparent",
+  };
 
   const image = (
     <Image
@@ -43,16 +54,24 @@ export function Logo({
     />
   );
 
+  const container = (
+    <span
+      className={`inline-flex items-center justify-center rounded-xl px-3 py-2 ${bgColors[bg] ?? bgColors.white} shadow-sm border border-white/20`}
+    >
+      {image}
+    </span>
+  );
+
   if (withWordmark) {
     return (
       <span className="flex items-center gap-3">
-        {image}
+        {container}
         <span className="label-mono hidden text-white/60 sm:inline">estúdio criativo</span>
       </span>
     );
   }
 
-  return image;
+  return container;
 }
 
 export function LogoLink({
@@ -93,7 +112,7 @@ export function ProvisionalMark({
 }) {
   return (
     <span
-      className={`inline-flex items-baseline gap-1.5 font-[family-name:var(--font-display)] font-extrabold tracking-tight ${className}`}
+      className={`inline-flex items-baseline gap-1.5 rounded-xl bg-white px-3 py-2 shadow-sm border border-white/20 font-[family-name:var(--font-display)] font-extrabold tracking-tight ${className}`}
       aria-label="FOCUSK STUDIO"
       title={title}
     >
