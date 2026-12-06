@@ -1,0 +1,39 @@
+# deps
+node_modules/
+.pnp
+.pnp.*
+
+# next
+.next/
+out/
+next-env.d.ts
+AGENTS.md
+
+# build
+build/
+dist/
+*.tsbuildinfo
+
+# env — NUNCA versionar valores reais
+.env
+.env.*
+!.env.example
+
+# logs
+npm-debug.log*
+yarn-error.log*
+*.log
+
+# editor / sistema
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# testes / cobertura
+coverage/
+
+# supabase local (se usado)
+supabase/.temp/
+supabase/.branches/
