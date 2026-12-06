@@ -55,26 +55,6 @@ npx tsx scripts/promote-admin.ts --email=voce@seudominio.com
 - Login em `/admin` deve funcionar para o e-mail promovido.
 - Considerar adicionar o e-mail em `ADMIN_EMAILS` no painel de variáveis do deploy (guia em `.env.example`).
 
----
-
-## ⚠️ Divergência conhecida: `npm run admin:create`
-
-O comentário na linha 71 do `.env.example` sugere:
-
-```
-npm run admin:create -- --email=voce@seudominio.com
-```
-
-**Esse script NÃO existe** em `package.json` (scripts atuais: `dev`, `build`, `start`, `lint`, `typecheck`, `db:migrate`, `db:reset`). O mecanismo real é:
-
-```powershell
-npx tsx scripts/promote-admin.ts --email=voce@seudominio.com
-```
-
-O `.env.example` não pôde ser editado nesta entrega (fora do escopo de arquivos permitidos) — **corrigir o comentário na linha 71 é uma pendência registrada** para próxima manutenção.
-
----
-
 ## Novos scripts
 
 Ao adicionar scripts em `scripts/`:
@@ -84,3 +64,18 @@ Ao adicionar scripts em `scripts/`:
 3. Confirmação interativa para qualquer operação destrutiva ou de privilégio.
 4. Nenhum segredo embutido; credenciais só de `.env`/process.env.
 5. Atualizar este README.
+
+## `setup-local.ps1`
+
+Script de setup inicial para Windows (PowerShell). Faz:
+
+- Verifica Node.js
+- `npm install`
+- Copia `.env.example` → `.env` se não existir
+- Exibe instruções para: salvar a logo, criar conta Supabase, aplicar migrations, promover conta admin e rodar `npm run dev`
+
+### Uso
+
+```powershell
+.\scripts\setup-local.ps1
+```
