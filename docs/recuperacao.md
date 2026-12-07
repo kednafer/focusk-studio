@@ -1,6 +1,6 @@
 # Recuperação
 
-Procedimentos para restaurar dados após perda e para responder a incidentes. **Estado: pendente** — nenhum backup está agendado e **nenhuma restauração foi testada** ([`monitoramento-e-backup.md`](monitoramento-e-backup.md)).
+Procedimentos para restaurar dados após perda e para responder a incidentes. **Estado (07/12/2026):** rotina manual de backup pronta (`scripts/backup.ps1`), porém **nenhum backup agendado** e **nenhuma restauração testada** ainda ([`monitoramento-e-backup.md`](monitoramento-e-backup.md)).
 
 > **Princípio:** backup não testado não é backup. Este guia só pode ser marcado como "configurado" após um teste real de restauração.
 
@@ -18,11 +18,14 @@ Procedimentos para restaurar dados após perda e para responder a incidentes. **
 ## 2. Restauração do banco
 
 ```powershell
-# 1. Restaurar dump no projeto (ou banco descartável para teste)
-psql "$DATABASE_URL" -f backups/focusk-AAAAMMDD.sql
+# 1. Dump gerado pelo scripts/backup.ps1 (formato custom, comprimido)
+pg_restore --dbname "$DATABASE_URL" --no-owner --no-privileges "backups/focusk-AAAAMMDD-HHMMSS.dump"
 
-# 2. Alternativa com Supabase CLI (fluxo exato a validar com a conta criada)
-npx supabase db push   # apenas para migrations; para dados usar dump/restore
+# 2. Se o dump estiver em SQL puro (.sql)
+psql "$DATABASE_URL" -f "backups/focusk-AAAAMMDD.sql"
+
+# 3. Estrutura (schema) em projeto novo: aplicar migrations pela CLI
+npx supabase db push   # aplica 0001→0007; para dados, usar o restore acima
 ```
 
 **Após restaurar, verificar:**
@@ -48,7 +51,7 @@ Método exato **não verificado** (depende da conta Supabase criada). Plano:
 
 Se a conta/projeto sumir:
 1. Criar novo projeto → `npx supabase link --project-ref <novo>`.
-2. `npm run db:migrate` (aplica 0001→0004 — **sem** seed de demonstração em produção).
+2. `npm run db:migrate` (aplica 0001→0007 — **sem** seed de demonstração em produção).
 3. Restaurar dump de dados (seção 2).
 4. Recriar buckets (0003) e restaurar arquivos (seção 3).
 5. Atualizar as 3 env vars no provedor de deploy.

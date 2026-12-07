@@ -19,6 +19,10 @@ dist/
 .env.*
 !.env.example
 
+# backups locais — NUNCA versionar (contêm dados de clientes)
+backups/
+*.dump
+
 # logs
 npm-debug.log*
 yarn-error.log*

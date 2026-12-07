@@ -128,6 +128,7 @@ focusk-studio/
 | [`docs/matriz-implantacao.md`](docs/matriz-implantacao.md) | Matriz componente × estado × custo × próximo passo |
 | [`docs/pagamentos.md`](docs/pagamentos.md) | Comparação de provedores (Brasil), checkout, webhook, assinaturas — **desativado** |
 | [`docs/monitoramento-e-backup.md`](docs/monitoramento-e-backup.md) | Logs, health check, métricas, alertas, backup e restauração |
+| [`docs/seguranca.md`](docs/seguranca.md) | Estado de segurança, 2FA, rotação de chaves, verificação de RLS e resposta a incidentes |
 | [`docs/agente-ia.md`](docs/agente-ia.md) | Provedor de IA, ferramentas, fluxo proposta → confirmação → execução |
 | [`docs/deploy.md`](docs/deploy.md) | Opções de deploy, domínio/DNS/SSL, CI, separação dev/prod |
 | [`docs/recuperacao.md`](docs/recuperacao.md) | Restauração de banco/arquivos e resposta a incidentes |

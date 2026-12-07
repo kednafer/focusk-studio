@@ -55,6 +55,42 @@ npx tsx scripts/promote-admin.ts --email=voce@seudominio.com
 - Login em `/admin` deve funcionar para o e-mail promovido.
 - Considerar adicionar o e-mail em `ADMIN_EMAILS` no painel de variáveis do deploy (guia em `.env.example`).
 
+## `backup.ps1`
+
+Gera backup completo do banco (schema + dados) em formato comprimido e aplica retenção local.
+
+### Uso
+
+```powershell
+# DATABASE_URL no ambiente ou no .env
+$env:DATABASE_URL = "postgresql://postgres.SEUREF:SENHA@aws-0-sa-east-1.pooler.supabase.com:5432/postgres"
+./scripts/backup.ps1
+
+# ou passando direto
+./scripts/backup.ps1 -DatabaseUrl "postgresql://..." -KeepDays 30
+```
+
+### Pré-requisitos
+
+1. `pg_dump` no PATH (`winget install PostgreSQL.PostgreSQL`).
+2. `DATABASE_URL` (Supabase → Project Settings → Database → Connection string → URI, modo *Session pooler*).
+
+### O que faz
+
+- Gera `backups/focusk-AAAAMMDD-HHMMSS.dump` (formato custom, comprimido).
+- Remove dumps com mais de `KeepDays` dias (padrão 30).
+- Imprime o comando de restauração (`pg_restore`).
+
+> `backups/` está no `.gitignore`: o dump contém dados de clientes e **nunca** deve ir para o Git.
+
+### Restauração
+
+```powershell
+pg_restore --dbname "$DATABASE_URL" --no-owner --no-privileges "backups/focusk-AAAAMMDD-HHMMSS.dump"
+```
+
+Passo a passo completo: [`docs/recuperacao.md`](../docs/recuperacao.md).
+
 ## Novos scripts
 
 Ao adicionar scripts em `scripts/`:

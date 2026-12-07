@@ -1,6 +1,6 @@
 # Monitoramento e backup
 
-Como observar o sistema em produção e como proteger (e **restaurar**) os dados. Estado atual: monitoramento **parcialmente configurado** (código pronto, Sentry pendente); backup **pendente**.
+Como observar o sistema em produção e como proteger (e **restaurar**) os dados. Estado atual (07/12/2026): site em produção, Supabase configurado, monitoramento **parcial** (Sentry pendente) e rotina de backup **manual pronta** (`scripts/backup.ps1`) — execução e teste de restauração ainda pendentes.
 
 ---
 
@@ -68,43 +68,75 @@ Implementado em `src/lib/api.ts` → `log.*`:
 ## 6. Backup
 
 ### O que proteger
-1. **Banco Postgres** — todos os dados (clientes, projetos, arquivos metadados, auditoria, assinaturas).
+1. **Banco Postgres** — todos os dados (clientes, projetos, metadados de arquivos, aprovações, auditoria).
 2. **Storage** — arquivos dos buckets `portfolio`, `brand`, `client-files`.
+3. **Segredos** — variáveis da Vercel e chaves do Supabase (no gerenciador de senhas).
 
-### Estado atual: PENDENTE
-- Supabase **Free não possui backup automático** (e pausa o projeto após ~1 semana de inatividade).
-- Nenhum agendamento de dump foi configurado nesta entrega.
-- **Decisão pendente:** pagar Supabase Pro (US$/mês, backups de 7 dias, aprox.) **ou** automatizar dumps manuais (custo R$ 0).
+### Estado atual
+- Supabase configurado e em uso; plano **Free não possui backup automático** (e pausa o projeto após ~1 semana sem atividade).
+- **Rotina manual implementada**: [`scripts/backup.ps1`](../scripts/backup.ps1) gera dump comprimido com data/hora e aplica retenção.
+- Nenhum agendamento automático foi criado ainda (é uma ação local/sua).
+- **Decisão pendente:** Supabase Pro (backups diários de 7 dias, a partir de ~US$ 25/mês) **ou** dump manual agendado (custo R$ 0).
 
-### Rotina proposta (custo R$ 0)
+### 6.1 Backup do banco (custo R$ 0) — já pronto
+
+Pré-requisitos:
+1. `pg_dump` no PATH (Postgres client). No Windows: `winget install PostgreSQL.PostgreSQL` e reabrir o terminal.
+2. `DATABASE_URL` com a connection string do Supabase:
+   **Project Settings → Database → Connection string → URI** (modo *Session pooler*, porta 5432; troque `[YOUR-PASSWORD]` pela senha do banco).
 
 ```powershell
-# Dump do banco (exemplo — executar em ambiente com Supabase CLI autenticada)
-npx supabase db dump --db-url "$DATABASE_URL" --file "backups/focusk-$(Get-Date -Format yyyyMMdd).sql"
+# a partir da raiz do projeto
+$env:DATABASE_URL = "postgresql://postgres.SEUREF:SENHA@aws-0-sa-east-1.pooler.supabase.com:5432/postgres"
+./scripts/backup.ps1
 ```
 
-- **Frequência sugerida:** diária (banco) e semanal (arquivos do storage, via `supabase storage`/API de download — método exato **não verificado** até conta criada).
-- **Retenção:** 30 dias de dumps + 1 mensal.
-- **Destino:** fora do Supabase (ex.: pasta criptografada em disco local / provedor de objetos com versionamento). **Nunca** deixar backup só na mesma nuvem dos dados.
-- **Segredos do dump:** o dump contém dados reais de clientes — tratar como **material confidencial** (nunca commitar).
+O script:
+- grava `backups/focusk-AAAAMMDD-HHMMSS.dump` (formato custom, comprimido);
+- remove dumps com mais de **30 dias**;
+- imprime o comando de restauração.
 
-### Teste de restauração (obrigatório — ainda NÃO realizado)
+> `backups/` e `*.dump` estão no `.gitignore` — o dump **nunca** vai para o Git.
+
+### 6.2 Backup do Storage (manual por enquanto)
+
+- **Agora:** Supabase → **Storage** → abrir cada bucket → baixar os arquivos (ou usar o botão de download do bucket).
+- **Alternativa:** replicação via protocolo S3 do Supabase / `rclone` — **não testado** neste projeto.
+- Frequência sugerida: **semanal** (ou após cada entrega importante).
+- Preserve os caminhos: a tabela `files.storage_path` aponta para o caminho dentro do bucket.
+
+### 6.3 Agendamento
+
+| Opção | Custo | Observação |
+| --- | --- | --- |
+| Lembrete semanal + `backup.ps1` manual | R$ 0 | simples e confiável para o volume atual |
+| Agendador de Tarefas do Windows | R$ 0 | rodar semanalmente com `DATABASE_URL` no ambiente |
+| Supabase Pro | ~US$ 25/mês | backup diário automático + retenção de 7 dias |
+
+### 6.4 Teste de restauração (obrigatório — ainda NÃO realizado)
 
 Backup não testado não é backup. Procedimento detalhado em [`recuperacao.md`](recuperacao.md):
-1. Restaurar dump em um projeto Supabase **descartável** (ou banco local).
-2. Conferir contagem de tabelas/linhas e login de um usuário de teste.
-3. Registrar data do teste e resultado.
+1. Restaurar o dump em um projeto Supabase **descartável** (ou Postgres local).
+2. Conferir tabelas, contagens e login de um usuário de teste.
+3. Registrar data do teste e resultado em `recuperacao.md`.
+
+### 6.5 Regra 3-2-1
+
+Mantenha **3** cópias, em **2** mídias diferentes, com **1** fora da nuvem do Supabase
+(ex.: disco local + nuvem pessoal com versionamento). Backup só no Supabase não conta.
 
 ## 7. Resumo de estados
 
 | Item | Estado |
 | --- | --- |
-| `/api/health` no código | configurado |
-| Logs estruturados + sanitização | configurado |
-| Auditoria `audit_logs` | configurado |
-| Rate limit (por instância) | configurado com limitação documentada |
-| Sentry / alertas de erro | pendente |
-| Monitor de uptime externo | pendente |
-| Backup automático do banco | pendente |
-| Backup dos arquivos do storage | pendente |
-| Restauração testada | pendente |
+| `/api/health` em produção | ✅ configurado e verificado (`database: configured`) |
+| Supabase (banco + RLS) | ✅ configurado |
+| Logs estruturados + sanitização | ✅ configurado |
+| Auditoria `audit_logs` | ✅ configurado |
+| Rate limit (por instância) | ✅ configurado com limitação documentada |
+| Backup manual do banco (`scripts/backup.ps1`) | ✅ pronto para uso |
+| Backup automático do banco | ⏳ pendente (agendamento ou Supabase Pro) |
+| Backup dos arquivos do storage | ⏳ manual; rotina pendente |
+| Restauração testada | ⏳ pendente (obrigatória) |
+| Sentry / alertas de erro | ⏳ pendente |
+| Monitor de uptime externo | ⏳ pendente |
