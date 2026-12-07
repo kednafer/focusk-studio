@@ -52,16 +52,10 @@ export async function getPublishedProjects(): Promise<PortfolioResult> {
   }
 
   try {
-    const { createServerClient } = await import("@supabase/ssr");
-    const { cookies } = await import("next/headers");
-    const cookieStore = await cookies();
-
-    const supabase = createServerClient(env.supabaseUrl!, env.supabaseAnonKey!, {
-      cookies: {
-        getAll: () => cookieStore.getAll(),
-        setAll: () => {},
-      },
-    });
+    // Leitura pública acontece no servidor com service_role, filtrando
+    // explicitamente `published = true` — o anon não tem policy (0002_rls.sql).
+    const { supabaseAdmin } = await import("@/lib/supabase/admin");
+    const supabase = supabaseAdmin();
 
     const { data, error } = await supabase
       .from("projects")
@@ -143,12 +137,8 @@ export async function getStats(): Promise<{
   if (!isSupabaseConfigured()) return null;
 
   try {
-    const { createServerClient } = await import("@supabase/ssr");
-    const { cookies } = await import("next/headers");
-    const cookieStore = await cookies();
-    const supabase = createServerClient(env.supabaseUrl!, env.supabaseAnonKey!, {
-      cookies: { getAll: () => cookieStore.getAll(), setAll: () => {} },
-    });
+    const { supabaseAdmin } = await import("@/lib/supabase/admin");
+    const supabase = supabaseAdmin();
 
     const [projects, clients] = await Promise.all([
       supabase
