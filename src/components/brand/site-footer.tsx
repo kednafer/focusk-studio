@@ -36,9 +36,7 @@ export function SiteFooter({ logoSrc }: { logoSrc: LogoSrc }) {
 
       <div className="container-page grid grid-cols-1 gap-12 py-16 md:grid-cols-12 md:py-24">
         <div className="md:col-span-5">
-          <div className="inline-block rounded-2xl bg-orange p-4">
-            <Logo src={logoSrc} width={168} />
-          </div>
+          <Logo src={logoSrc} height={64} className="ring-1 ring-white/15" />
           <p className="mt-6 max-w-sm text-lede text-white/70">
             Estúdio criativo independente. Construímos marcas com{" "}
             <em className="font-[family-name:var(--font-serif)] italic text-orange">

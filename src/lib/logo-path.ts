@@ -15,9 +15,12 @@ import { cache } from "react";
  */
 export const resolveLogoSrc = cache((): string | null => {
   const dir = path.join(process.cwd(), "public", "brand");
+  const mark = path.join(dir, "logo-focusk-mark.png");
   const png = path.join(dir, "logo-focusk.png");
   const svg = path.join(dir, "logo-focusk.svg");
 
+  // Recorte fiel da arte original (sem as margens vazias do post 4:5).
+  if (fs.existsSync(mark)) return "/brand/logo-focusk-mark.png";
   if (fs.existsSync(png)) return "/brand/logo-focusk.png";
   if (fs.existsSync(svg)) return "/brand/logo-focusk.svg";
 

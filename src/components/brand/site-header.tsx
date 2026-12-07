@@ -68,7 +68,7 @@ export function SiteHeader({ logoSrc }: { logoSrc: LogoSrc }) {
         }`}
       >
         <div className="container-page flex h-[var(--header-h)] items-center justify-between gap-6">
-          <LogoLink src={logoSrc} priority bg="transparent" />
+          <LogoLink src={logoSrc} priority height={44} />
 
           <nav className="hidden items-center gap-7 lg:flex" aria-label="Principal">
             {NAV.map((item) => (

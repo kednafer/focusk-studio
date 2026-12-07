@@ -141,7 +141,7 @@ export function Hero() {
             </div>
 
             <div className="hidden lg:block">
-              <Logo src={logoSrc} />
+              <Logo src={logoSrc} height={56} />
             </div>
           </div>
         </div>

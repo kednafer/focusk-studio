@@ -7,91 +7,93 @@ import Link from "next/link";
  * A logo é a identidade visual oficial e NUNCA deve ser redesenhada,
  * distorcida ou substituída.
  *
+ * O arquivo enviado (`logo-focusk.png`) é um post 4:5 com margens vazias em
+ * volta da arte. Para exibi-la sem "tampões" e sem distorção, usamos o recorte
+ * fiel da arte (`logo-focusk-mark.png`), gerado a partir do original — o
+ * desenho é o mesmo, só as margens vazias foram removidas.
+ *
  * Este módulo é seguro para Client e Server Components — o caminho do arquivo
  * é resolvido no servidor por `@/lib/logo-path` e passado como propriedade.
  */
 
 export type LogoSrc = string | null;
 
+/** Dimensões reais do recorte `logo-focusk-mark.png` (996 × 886). */
+const MARK_WIDTH = 996;
+const MARK_HEIGHT = 886;
+
 export function Logo({
   src,
   className = "",
   priority = false,
   withWordmark = false,
-  width = 132,
-  bg = "white",
+  height,
+  rounded = true,
 }: {
   src: LogoSrc;
   className?: string;
   priority?: boolean;
-  /** Exibe rótulo ao lado da marca (usado no rodapé). */
+  /** Exibe rótulo ao lado da marca. */
   withWordmark?: boolean;
-  width?: number;
-  /** Cor de fundo do container da logo (padrão: branco). Use "transparent" se a logo já tiver fundo. */
-  bg?: string;
+  /** Altura em px. Sem valor, a altura vem das classes (`h-10`, etc.). */
+  height?: number;
+  rounded?: boolean;
 }) {
   if (!src) {
     return <ProvisionalMark className={className} withWordmark={withWordmark} />;
   }
 
-  const bgColors: Record<string, string> = {
-    white: "bg-white",
-    graphite: "bg-graphite",
-    orange: "bg-orange",
-    pink: "bg-pink-50",
-    transparent: "bg-transparent",
-  };
-
   const image = (
     <Image
       src={src}
       alt="FOCUSK STUDIO"
-      width={width}
-      height={Math.round((width * 44) / 132)}
+      width={MARK_WIDTH}
+      height={MARK_HEIGHT}
       priority={priority}
-      className={`h-auto w-auto object-contain ${className}`}
-      sizes={`${width}px`}
+      style={height ? { height, width: "auto" } : undefined}
+      className={`block w-auto max-w-none object-contain ${
+        rounded ? "rounded-[22%]" : ""
+      } ${className}`}
+      sizes={
+        height
+          ? `${Math.round((height * MARK_WIDTH) / MARK_HEIGHT)}px`
+          : "(max-width: 768px) 44px, 64px"
+      }
     />
-  );
-
-  const container = (
-    <span
-      className={`inline-flex items-center justify-center rounded-xl px-3 py-2 ${bgColors[bg] ?? bgColors.white} shadow-sm border border-white/20`}
-    >
-      {image}
-    </span>
   );
 
   if (withWordmark) {
     return (
       <span className="flex items-center gap-3">
-        {container}
+        {image}
         <span className="label-mono hidden text-white/60 sm:inline">estúdio criativo</span>
       </span>
     );
   }
 
-  return container;
+  return image;
 }
 
 export function LogoLink({
   src,
   priority = false,
   className = "",
+  height = 44,
 }: {
   src: LogoSrc;
   priority?: boolean;
   className?: string;
+  height?: number;
 }) {
   return (
     <Link
       href="/"
       aria-label="FOCUSK STUDIO — página inicial"
-      className={`group relative inline-flex items-center ${className}`}
+      className={`group relative inline-flex shrink-0 items-center ${className}`}
     >
-      <span className="absolute -inset-3 rounded-full transition-colors duration-500 group-hover:bg-orange/10" />
+      <span className="pointer-events-none absolute -inset-2 rounded-[22%] bg-orange/0 transition-colors duration-500 group-hover:bg-orange/10" />
       <span className="relative">
-        <Logo src={src} priority={priority} />
+        <Logo src={src} priority={priority} height={height} />
       </span>
     </Link>
   );
@@ -112,12 +114,12 @@ export function ProvisionalMark({
 }) {
   return (
     <span
-      className={`inline-flex items-baseline gap-1.5 rounded-xl bg-white px-3 py-2 shadow-sm border border-white/20 font-[family-name:var(--font-display)] font-extrabold tracking-tight ${className}`}
+      className={`inline-flex items-baseline gap-1.5 rounded-xl bg-white px-3 py-2 font-[family-name:var(--font-display)] font-extrabold tracking-tight shadow-sm ring-1 ring-black/5 ${className}`}
       aria-label="FOCUSK STUDIO"
       title={title}
     >
       <span className="text-[1.35rem] leading-none text-orange">focusk</span>
-      <span className="text-[1.35rem] leading-none text-current">studio</span>
+      <span className="text-[1.35rem] leading-none text-graphite">studio</span>
       {withWordmark && <span className="sr-only"> (marca provisória)</span>}
     </span>
   );

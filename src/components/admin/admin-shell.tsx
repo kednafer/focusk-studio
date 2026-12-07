@@ -211,9 +211,9 @@ export function AdminShell({
           <Link
             href="/admin"
             aria-label="FOCUSK STUDIO — ir para a visão geral do painel"
-            className="inline-flex rounded-2xl bg-white px-3 py-2.5 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5"
+            className="inline-flex rounded-2xl transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5"
           >
-            <Logo src={logoSrc} width={108} />
+            <Logo src={logoSrc} height={36} />
           </Link>
           <p className="label-mono mt-4 text-white/40">painel administrativo</p>
         </div>
@@ -254,8 +254,8 @@ export function AdminShell({
           aria-label="Menu do painel"
         >
           <div className="mb-6 flex items-center justify-between gap-3 px-2">
-            <span className="inline-flex rounded-xl bg-graphite px-3 py-2">
-              <Logo src={logoSrc} width={96} />
+            <span className="inline-flex">
+              <Logo src={logoSrc} height={32} />
             </span>
             <button
               type="button"
@@ -299,7 +299,7 @@ export function AdminShell({
             </button>
 
             <Link href="/admin" className="lg:hidden" aria-label="FOCUSK STUDIO — painel">
-              <Logo src={logoSrc} width={92} />
+              <Logo src={logoSrc} height={32} />
             </Link>
 
             <span className="label-mono hidden text-graphite-400 lg:inline">

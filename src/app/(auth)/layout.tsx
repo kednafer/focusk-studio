@@ -31,7 +31,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         {/* Coluna de marca */}
         <div className="hidden lg:block">
           <Link href="/" className="inline-block">
-            <Logo src={logoSrc} width={180} />
+            <Logo src={logoSrc} height={64} />
           </Link>
 
           <h2 className="text-headline mt-10 max-w-md">

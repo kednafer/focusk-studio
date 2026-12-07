@@ -37,3 +37,6 @@ coverage/
 # supabase local (se usado)
 supabase/.temp/
 supabase/.branches/
+
+.vercel
+.env*

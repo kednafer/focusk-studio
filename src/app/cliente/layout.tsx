@@ -27,7 +27,7 @@ export default async function ClienteLayout({ children }: { children: React.Reac
       <div className="-mt-[var(--header-h)] min-h-dvh bg-bone">
         <header className="border-b border-graphite/10 bg-bone/90 backdrop-blur-xl">
           <div className="container-page flex h-[var(--header-h)] items-center gap-3">
-            <Logo src={logoSrc} priority />
+            <Logo src={logoSrc} priority height={40} />
             <span className="label-mono text-graphite-500">área do cliente</span>
           </div>
         </header>

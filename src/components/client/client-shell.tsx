@@ -56,7 +56,7 @@ export function ClientShell({
             className="group inline-flex items-center gap-3"
             aria-label="Área do cliente — visão geral"
           >
-            <Logo src={logoSrc} priority />
+            <Logo src={logoSrc} priority height={40} />
             <span className="label-mono hidden text-graphite-500 transition-colors group-hover:text-orange md:inline">
               área do cliente
             </span>
