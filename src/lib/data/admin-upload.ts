@@ -1,96 +1,39 @@
 import "server-only";
+import { randomUUID } from "node:crypto";
+import { MAX_UPLOAD_BYTES, MAX_UPLOAD_LABEL } from "@/lib/upload-limits";
 
 /**
  * Regras de upload do bucket `client-files`.
  *
- * Espelham as políticas de `supabase/migrations/0003_storage.sql` e acrescentam
- * uma lista de extensões bloqueadas (executáveis e scripts), que o bucket
- * aceitaria por `application/octet-stream`.
+ * Política atual: **qualquer tipo de arquivo** é aceito (o bucket não impõe
+ * lista de MIME). Mantemos apenas validações de sanidade — nome, tamanho e
+ * segurança do caminho — porque o envio acontece direto do navegador para o
+ * Supabase via URL assinada (contorna o limite de corpo da Vercel).
  *
- * Limites honestos:
- *   - acima de 100 MB  → 413 Payload Too Large
- *   - tipo não permitido → 415 Unsupported Media Type
+ * O download ao cliente é sempre emitido como anexo (Content-Disposition),
+ * então arquivos executáveis/scripts não são renderizados no navegador.
  */
 
-export const MAX_UPLOAD_BYTES = 100 * 1024 * 1024;
-export const MAX_UPLOAD_LABEL = "100 MB";
-
-const ALLOWED_MIME_PREFIXES = ["image/", "video/", "text/", "font/", "audio/"];
-
-const ALLOWED_MIME_EXACT = new Set([
-  "application/pdf",
-  "application/zip",
-  "application/x-zip-compressed",
-  "application/json",
-  "application/vnd.adobe.photoshop",
-  "application/postscript",
-]);
-
-const ALLOWED_EXTENSIONS = new Set([
-  "png", "jpg", "jpeg", "gif", "webp", "avif", "svg", "ico", "bmp", "tif", "tiff",
-  "mp4", "mov", "m4v", "webm", "mkv",
-  "pdf", "zip", "rar", "7z",
-  "txt", "csv", "md", "json", "rtf",
-  "otf", "ttf", "woff", "woff2",
-  "psd", "ai", "eps",
-  "mp3", "wav", "ogg", "m4a",
-]);
-
-const BLOCKED_EXTENSIONS = new Set([
-  "exe", "msi", "bat", "cmd", "com", "scr", "ps1", "psm1", "sh", "bash", "zsh",
-  "js", "mjs", "cjs", "jar", "dll", "vbs", "wsf", "lnk", "app", "deb", "rpm",
-]);
+export { MAX_UPLOAD_BYTES, MAX_UPLOAD_LABEL };
 
 export type UploadCheck =
   | { ok: true }
-  | { ok: false; status: 400 | 413 | 415; message: string };
+  | { ok: false; status: 400 | 413; message: string };
 
-export function checkUpload(file: { name: string; type: string; size: number }): UploadCheck {
+export function checkUpload(file: { name: string; size: number; type?: string }): UploadCheck {
   if (!file.name.trim()) {
     return { ok: false, status: 400, message: "Nenhum arquivo selecionado." };
   }
-  if (file.size <= 0) {
+  if (!Number.isFinite(file.size) || file.size <= 0) {
     return { ok: false, status: 400, message: "O arquivo está vazio." };
   }
   if (file.size > MAX_UPLOAD_BYTES) {
     return {
       ok: false,
       status: 413,
-      message: `Arquivo acima de ${MAX_UPLOAD_LABEL}. Envie um arquivo menor.`,
+      message: `Arquivo acima de ${MAX_UPLOAD_LABEL}. Ajuste NEXT_PUBLIC_MAX_UPLOAD_MB ou envie um arquivo menor.`,
     };
   }
-
-  const ext = extensionOf(file.name);
-  if (BLOCKED_EXTENSIONS.has(ext)) {
-    return { ok: false, status: 415, message: `Arquivos .${ext} não são permitidos.` };
-  }
-
-  const mime = file.type.trim().toLowerCase();
-  const extOk = ALLOWED_EXTENSIONS.has(ext);
-
-  // O bucket aceita application/octet-stream; nesse caso a extensão decide.
-  if (mime === "application/octet-stream") {
-    return extOk
-      ? { ok: true }
-      : { ok: false, status: 415, message: `Tipo .${ext || "desconhecido"} não é permitido.` };
-  }
-
-  const mimeOk =
-    mime === "" ||
-    ALLOWED_MIME_EXACT.has(mime) ||
-    ALLOWED_MIME_PREFIXES.some((prefix) => mime.startsWith(prefix));
-
-  if (!mimeOk && !extOk) {
-    return {
-      ok: false,
-      status: 415,
-      message: `Tipo de arquivo não permitido${mime ? ` (${mime})` : ""}.`,
-    };
-  }
-  if (mimeOk && ext && !extOk && !ALLOWED_MIME_PREFIXES.some((p) => mime.startsWith(p))) {
-    return { ok: false, status: 415, message: `Extensão .${ext} não é permitida.` };
-  }
-
   return { ok: true };
 }
 
@@ -114,6 +57,20 @@ export function safeFileName(raw: string): string {
 }
 
 /**
+ * Nome único dentro do caminho: mantém a extensão e adiciona um sufixo curto
+ * aleatório. Evita colisão (o bucket não sobrescreve) e impede que alguém
+ * adivinhe o caminho de outro arquivo.
+ */
+export function uniqueStorageName(raw: string): string {
+  const original = safeFileName(raw);
+  const dot = original.lastIndexOf(".");
+  const stem = dot > 0 ? original.slice(0, dot) : original;
+  const extension = dot > 0 ? original.slice(dot) : "";
+  const suffix = randomUUID().replace(/-/g, "").slice(0, 10);
+  return `${stem}-${suffix}${extension}`.slice(0, 120);
+}
+
+/**
  * Convenção de caminho do bucket:
  * `{client_id}/{project_id}/{folder_id}/{filename}`
  */
@@ -128,4 +85,26 @@ export function buildStoragePath(options: {
   const folder = options.folderId ?? "raiz";
   const name = options.prefix ? `${options.prefix}-${options.fileName}` : options.fileName;
   return `${client}/${options.projectId}/${folder}/${name}`;
+}
+
+/** Prefixo esperado para um projeto/pasta — usado para validar o caminho. */
+export function storagePrefix(options: {
+  clientId: string | null;
+  projectId: string;
+  folderId: string | null;
+}): string {
+  const client = options.clientId ?? "sem-cliente";
+  const folder = options.folderId ?? "raiz";
+  return `${client}/${options.projectId}/${folder}/`;
+}
+
+/** Verifica se o caminho pertence mesmo ao projeto/pasta (sem traversal). */
+export function isPathInsideProject(
+  path: string,
+  options: { clientId: string | null; projectId: string; folderId: string | null },
+): boolean {
+  if (!path.startsWith(storagePrefix(options))) return false;
+  if (path.includes("..") || path.includes("//")) return false;
+  if (path.length > 400) return false;
+  return true;
 }

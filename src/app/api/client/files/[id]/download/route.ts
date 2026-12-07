@@ -77,9 +77,13 @@ export async function GET(
     let signedUrl: string;
     try {
       const admin = supabaseAdmin();
+      // `download` força Content-Disposition: attachment. Assim qualquer tipo
+      // (HTML, SVG, executável…) é baixado como arquivo, nunca renderizado.
       const { data: signed, error: signError } = await admin.storage
         .from(file.storage_bucket)
-        .createSignedUrl(file.storage_path, SIGNED_URL_TTL_SECONDS);
+        .createSignedUrl(file.storage_path, SIGNED_URL_TTL_SECONDS, {
+          download: file.name,
+        });
 
       if (signError || !signed?.signedUrl) {
         log.warn("client.download.sign_failed", { error: signError?.message ?? "sem URL" });

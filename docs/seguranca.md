@@ -13,13 +13,15 @@ de incidente. Estado verificado em **07/12/2026**, com o site em produção.
 
 | Proteção | Estado | Onde |
 | --- | --- | --- |
-| RLS ativo em todas as tabelas | ✅ | Supabase (`0001`–`0007`) |
+| RLS ativo em todas as tabelas | ✅ | Supabase (`0001`–`0008`) |
 | Cliente só vê os próprios dados | ✅ | policies + `current_client_id()` |
 | Papel admin lido do banco (`profiles.role`) | ✅ | `src/lib/auth.ts` |
 | Admin nunca nasce de cadastro público | ✅ | login sem signup; promoção manual |
 | `service_role`/secret key só no servidor | ✅ | nunca importada em Client Component |
 | Chave pública no navegador | ✅ | apenas `sb_publishable_...` (verificado no bundle) |
 | Download por URL assinada (5 min) | ✅ | `/api/client/files/[id]/download` |
+| Upload de qualquer tipo, direto ao Storage (URL assinada) | ✅ | `upload-url` + `complete`; bucket privado, download sempre como anexo |
+| Limite de corpo da Vercel (~4,5 MB) contornado | ✅ | bytes não passam pela função serverless |
 | Rate limit nas rotas sensíveis | ✅ | `rateLimit()` (em memória) |
 | Auditoria append-only | ✅ | `audit_logs` + painel `/admin/auditoria` |
 | Guarda contra elevação de privilégio | ✅ | `guard_profile_changes()` (`0007`) |

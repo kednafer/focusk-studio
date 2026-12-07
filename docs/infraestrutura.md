@@ -152,7 +152,7 @@ Seções adicionais que sustentam o escopo: 3. Armazenamento, 4. Aplicação web
 
 ### 16. API
 - **Finalidade:** superfície de dados autenticada. Rotas: `/api/contact`, `/api/health`, `/api/auth/logout`, `/api/client/**` (projetos, arquivos, download por URL assinada, aprovações), `/api/admin/**` (clientes, projetos, categorias, pastas, arquivos, versões, aprovações, auditoria, estatísticas), `/api/agent/**`, `/api/payments/**`.
-- **Padrões aplicados em toda rota:** validação **zod**, **rate limit** por IP/usuário, **auditoria** em mutação, resposta com `{ok, message|data}`, autorização revalidada no servidor, limites de upload (100 MB → 413; tipo proibido → 415).
+- **Padrões aplicados em toda rota:** validação **zod**, **rate limit** por IP/usuário, **auditoria** em mutação, resposta com `{ok, message|data}`, autorização revalidada no servidor. Upload: **qualquer tipo** de arquivo, enviado direto do navegador ao Storage por URL assinada; tamanho validado por `NEXT_PUBLIC_MAX_UPLOAD_MB` (padrão 500 MB, acima → 413) e limitado pelo projeto Supabase. O backend confirma o objeto e grava `files`/`file_versions` em `complete`.
 - **Estado:** **configurado** (código); **testado parcialmente** — `/api/health` e `/api/contact` responderam em execução local; rotas privadas exigem Supabase (pendente).
 - **Custo:** R$ 0 (invocações contam no plano do hospedeiro — ver componente 5).
 - **Limitação conhecida:** rate limit é em memória por instância; em serverless não é distribuído (documentado, não é substituto de WAF).

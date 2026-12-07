@@ -3,8 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import type { FileRow } from "@/lib/data/admin-queries";
-import { apiForm, apiJson } from "./api-client";
+import { MAX_UPLOAD_BYTES, MAX_UPLOAD_LABEL } from "@/lib/upload-limits";
+import { apiJson } from "./api-client";
 import { ConfirmButton } from "./confirm";
+import { uploadDirect } from "./direct-upload";
 import { formatBytes, formatDateTime, statusLabel } from "./format";
 import { FormMessage } from "./ui";
 
@@ -60,15 +62,21 @@ export function FileActions({ file }: { file: FileRow }) {
       setMessage({ text: "Selecione o novo arquivo.", tone: "error" });
       return;
     }
-    if (fileEntry.size > 100 * 1024 * 1024) {
-      setMessage({ text: "Arquivo acima de 100 MB.", tone: "error" });
+    if (fileEntry.size > MAX_UPLOAD_BYTES) {
+      setMessage({ text: `Arquivo acima de ${MAX_UPLOAD_LABEL}.`, tone: "error" });
       return;
     }
+
+    const note = String(data.get("note") ?? "").trim();
 
     setBusy(true);
     setMessage(null);
 
-    const result = await apiForm(`/api/admin/files/${file.id}/new-version`, data);
+    const result = await uploadDirect({
+      file: fileEntry,
+      fileId: file.id,
+      metadata: { name: fileEntry.name, note: note || null },
+    });
 
     setBusy(false);
 
@@ -147,6 +155,9 @@ export function FileActions({ file }: { file: FileRow }) {
 
         <form onSubmit={handleNewVersion} className="space-y-3 border-t border-graphite/10 pt-4">
           <p className="label-mono text-graphite-500">nova versão (substitui o arquivo atual)</p>
+          <p className="text-[0.7rem] text-graphite-400">
+            Até {MAX_UPLOAD_LABEL}. Qualquer tipo. O limite final é o do projeto Supabase.
+          </p>
           <input
             name="file"
             type="file"

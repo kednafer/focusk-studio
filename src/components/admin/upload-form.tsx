@@ -3,11 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import type { FolderOption, ProjectOption } from "@/lib/data/admin-queries";
-import { apiForm } from "./api-client";
+import { MAX_UPLOAD_BYTES, MAX_UPLOAD_LABEL } from "@/lib/upload-limits";
+import { uploadDirect } from "./direct-upload";
 import { Field, FormMessage } from "./ui";
-
-/** Mesmo limite do servidor (100 MB) — evita uma ida só para receber 413. */
-const MAX_UPLOAD_BYTES = 100 * 1024 * 1024;
 
 type Message = { text: string; tone: "error" | "success" };
 
@@ -70,14 +68,38 @@ export function UploadForm({
       return;
     }
     if (file.size > MAX_UPLOAD_BYTES) {
-      setMessage({ text: "Arquivo acima de 100 MB. Envie um arquivo menor.", tone: "error" });
+      setMessage({ text: `Arquivo acima de ${MAX_UPLOAD_LABEL}.`, tone: "error" });
       return;
     }
+
+    const projectIdValue = String(data.get("project_id") ?? "").trim();
+    if (!projectIdValue) {
+      setMessage({ text: "Selecione um projeto.", tone: "error" });
+      return;
+    }
+
+    const folderRaw = String(data.get("folder_id") ?? "").trim();
+    const displayName = String(data.get("name") ?? "").trim();
+    const description = String(data.get("description") ?? "").trim();
+    const category = String(data.get("category") ?? "").trim();
+    const status = String(data.get("status") ?? "internal");
+    const visible = data.get("visible") !== null;
 
     setBusy(true);
     setMessage(null);
 
-    const result = await apiForm("/api/admin/files", data);
+    const result = await uploadDirect({
+      file,
+      projectId: projectIdValue,
+      folderId: folderRaw || null,
+      metadata: {
+        name: displayName || file.name,
+        description: description || null,
+        category: category || null,
+        status: status as "internal" | "pending" | "approved" | "released",
+        visible,
+      },
+    });
 
     setBusy(false);
 
@@ -142,7 +164,12 @@ export function UploadForm({
           </select>
         </Field>
 
-        <Field label="Arquivo *" htmlFor="upload-file" hint="Até 100 MB. Imagens, vídeo, PDF, ZIP, texto e fontes." className="sm:col-span-2">
+        <Field
+          label="Arquivo *"
+          htmlFor="upload-file"
+          hint={`Até ${MAX_UPLOAD_LABEL}. Qualquer tipo de arquivo. O limite final é o do projeto Supabase (Free: 50 MB).`}
+          className="sm:col-span-2"
+        >
           <input
             id="upload-file"
             name="file"

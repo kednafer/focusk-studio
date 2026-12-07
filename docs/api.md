@@ -106,15 +106,20 @@ Recebe eventos do gateway (`src/app/api/payments/webhook/route.ts`).
 | GET/POST | `/api/admin/projects` (+ `PATCH`/`DELETE` em `[id]`; `PATCH [id]/publish`) | CRUD e publicação de projetos | 401, 403, 404, 409, 422 |
 | GET/POST | `/api/admin/categories` (+ `PATCH`/`DELETE` em `[id]`) | categorias de projeto e de arquivo | 401, 403, 404, 422 |
 | GET/POST | `/api/admin/folders` (+ `DELETE` em `[id]`) | pastas de projeto | 401, 403, 404, 422 |
-| GET/POST | `/api/admin/files` (upload `FormData`, limite 100 MB) | upload para o bucket privado `client-files` | 401, 403, 413, 415, 422 |
+| GET | `/api/admin/files` | lista arquivos com filtros (busca, projeto, situação, cliente) | 401, 403 |
+| POST | `/api/admin/files` (legado, `FormData`) | upload pequeno pelo servidor — a UI usa o fluxo direto abaixo | 401, 403, 413, 422 |
+| POST | `/api/admin/files/upload-url` | valida projeto/pasta e devolve URL assinada (2 h) para envio **direto** ao Storage | 401, 403, 404, 413, 422 |
+| POST | `/api/admin/files/complete` | confere o objeto no Storage e grava `files` + `file_versions` (+ aprovação) | 401, 403, 404, 409, 422 |
 | PATCH/DELETE | `/api/admin/files/[id]` | status/visibilidade/categoria; exclusão com auditoria | 401, 403, 404, 422 |
-| POST | `/api/admin/files/[id]/new-version` | substituir arquivo gerando nova versão | 401, 403, 404, 413, 415 |
+| POST | `/api/admin/files/[id]/new-version` (legado, `FormData`) | nova versão pelo servidor — a UI usa `upload-url` + `complete` | 401, 403, 404, 413 |
 | GET | `/api/admin/approvals` | fila de aprovações | 401, 403 |
 | POST | `/api/admin/approvals/[id]/decision` | decisão da administradora sobre a aprovação | 401, 403, 404, 409, 422 |
 | GET | `/api/admin/audit` | trilha de auditoria com filtros e paginação | 401, 403 |
 | GET | `/api/admin/stats` | indicadores reais do painel | 401, 403 |
 
 > Não há rota `/api/admin/status`: o estado das integrações é lido no servidor a partir de `configStatus()` (`src/lib/env.ts`) e exibido em `/admin/integracoes`.
+
+> **Upload de arquivos:** o painel usa `upload-url` → envio direto do navegador ao Supabase Storage → `complete`. Isso aceita **qualquer tipo** e arquivos grandes, sem o limite de ~4,5 MB de corpo das funções serverless da Vercel. O teto amigável é `NEXT_PUBLIC_MAX_UPLOAD_MB` (padrão 500) e o limite real é o do projeto Supabase (Project Settings → Storage).
 
 ### `/api/agent/**` — agente de IA (papel `admin`; ver [`agente-ia.md`](agente-ia.md))
 

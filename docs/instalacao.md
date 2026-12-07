@@ -48,6 +48,9 @@ Arquivos em `supabase/migrations/`:
 | `0003_storage.sql` | buckets `portfolio` (público), `brand` (público), `client-files` (privado) |
 | `0004_seed_demo.sql` | seed com clientes/projetos/arquivos **fictícios** |
 | `0005_security_hardening.sql` | permissões por coluna, guarda contra elevação de papel, `audit_logs` *append-only* |
+| `0006_setup_completo.sql` | instalação consolidada (schema + RLS + funções + seed opcional) para o SQL Editor |
+| `0007_fix_profile_guard.sql` | permite `service_role`/migrações na guarda de `profiles` |
+| `0008_any_file_upload.sql` | remove restrições de tipo e tamanho do bucket `client-files` (aceita qualquer arquivo) |
 
 `npm run db:reset` aplica tudo do zero (apaga dados locais do projeto — use com cuidado).
 

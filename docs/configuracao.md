@@ -23,6 +23,7 @@ Sem essas três, `supabaseServer()`/`supabaseAdmin()` lançam erro explicando o 
 | `NEXT_PUBLIC_SITE_URL` | URL canônica, links e redirecionamentos | `http://localhost:3000` | configurado para dev; produção **pendente** (domínio aguardando aprovação) |
 | `NEXT_PUBLIC_SITE_NAME` | nome exibido na UI | `FOCUSK STUDIO` | configurado |
 | `NEXT_PUBLIC_INSTAGRAM_HANDLE` | link social no rodapé | `@focusk.studio` | configurado (ajustar ao perfil real) |
+| `NEXT_PUBLIC_MAX_UPLOAD_MB` | teto amigável de upload (MB) validado no navegador/servidor; o limite real é o do projeto Supabase | `500` | opcional (padrão 500) |
 
 ## 3. Agente de IA (somente servidor)
 

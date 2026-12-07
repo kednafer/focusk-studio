@@ -25,7 +25,7 @@ pg_restore --dbname "$DATABASE_URL" --no-owner --no-privileges "backups/focusk-A
 psql "$DATABASE_URL" -f "backups/focusk-AAAAMMDD.sql"
 
 # 3. Estrutura (schema) em projeto novo: aplicar migrations pela CLI
-npx supabase db push   # aplica 0001→0007; para dados, usar o restore acima
+npx supabase db push   # aplica 0001→0008; para dados, usar o restore acima
 ```
 
 **Após restaurar, verificar:**
@@ -51,7 +51,7 @@ Método exato **não verificado** (depende da conta Supabase criada). Plano:
 
 Se a conta/projeto sumir:
 1. Criar novo projeto → `npx supabase link --project-ref <novo>`.
-2. `npm run db:migrate` (aplica 0001→0007 — **sem** seed de demonstração em produção).
+2. `npm run db:migrate` (aplica 0001→0008 — **sem** seed de demonstração em produção).
 3. Restaurar dump de dados (seção 2).
 4. Recriar buckets (0003) e restaurar arquivos (seção 3).
 5. Atualizar as 3 env vars no provedor de deploy.

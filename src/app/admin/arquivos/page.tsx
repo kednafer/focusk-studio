@@ -14,6 +14,7 @@ import {
   Td,
 } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/auth";
+import { MAX_UPLOAD_LABEL } from "@/lib/upload-limits";
 import {
   listCategories,
   listFiles,
@@ -60,7 +61,7 @@ export default async function FilesPage({ searchParams }: { searchParams: Search
       <PageHeader
         eyebrow="arquivos"
         title="Arquivos"
-        description="Envie entregas, substitua por uma nova versão, libere ao cliente ou exclua. O limite é de 100 MB por arquivo."
+        description={`Envie entregas, substitua por uma nova versão, libere ao cliente ou exclua. Qualquer tipo de arquivo, até ${MAX_UPLOAD_LABEL} (sujeito ao limite do projeto Supabase).`}
         actions={
           <Link href="/admin/aprovacoes" className="btn btn-ghost px-5 py-3">
             Aprovações
