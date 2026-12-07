@@ -50,9 +50,18 @@ if (-not $DatabaseUrl) {
   throw "DATABASE_URL ausente. Passe -DatabaseUrl ou defina no ambiente/.env (Project Settings > Database > Connection string > URI)."
 }
 
-$pgDump = Get-Command pg_dump -ErrorAction SilentlyContinue
+# Localiza pg_dump: primeiro no PATH, depois na instalação portátil local
+# (C:\Users\<voce>\AppData\Local\focusk-tools\pgsql\bin), instalada neste projeto.
+$pgDump = (Get-Command pg_dump -ErrorAction SilentlyContinue).Source
 if (-not $pgDump) {
-  throw "pg_dump não encontrado no PATH. Instale o PostgreSQL client (ex.: winget install PostgreSQL.PostgreSQL) e reabra o terminal."
+  $portable = Join-Path $env:LOCALAPPDATA "focusk-tools\pgsql\bin\pg_dump.exe"
+  if (Test-Path $portable) {
+    $pgDump = $portable
+    $env:Path = "$(Split-Path $portable);$env:Path"
+  }
+}
+if (-not $pgDump) {
+  throw "pg_dump não encontrado. Instale o PostgreSQL client (winget install PostgreSQL.PostgreSQL) ou rode o instalador portátil do projeto (AppData\Local\focusk-tools) e reabra o terminal."
 }
 
 if (-not (Test-Path $OutDir)) { New-Item -ItemType Directory -Path $OutDir | Out-Null }
@@ -61,7 +70,7 @@ $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
 $file = Join-Path $OutDir "focusk-$stamp.dump"
 
 Write-Host "Gerando backup do banco..." -ForegroundColor Cyan
-& pg_dump --dbname $DatabaseUrl --no-owner --no-privileges --format=custom --file $file
+& $pgDump --dbname $DatabaseUrl --no-owner --no-privileges --format=custom --file $file
 if ($LASTEXITCODE -ne 0) { throw "pg_dump falhou (código $LASTEXITCODE)." }
 
 $sizeMb = [math]::Round((Get-Item $file).Length / 1MB, 2)

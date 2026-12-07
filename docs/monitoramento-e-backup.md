@@ -81,7 +81,11 @@ Implementado em `src/lib/api.ts` → `log.*`:
 ### 6.1 Backup do banco (custo R$ 0) — já pronto
 
 Pré-requisitos:
-1. `pg_dump` no PATH (Postgres client). No Windows: `winget install PostgreSQL.PostgreSQL` e reabrir o terminal.
+1. `pg_dump` disponível. Opção sem administrador (já executada nesta máquina):
+   ```powershell
+   ./scripts/setup-backup-tools.ps1   # instala em %LOCALAPPDATA%\focusk-tools e ajusta o PATH
+   ```
+   Alternativa: `winget install PostgreSQL.PostgreSQL` e reabrir o terminal.
 2. `DATABASE_URL` com a connection string do Supabase:
    **Project Settings → Database → Connection string → URI** (modo *Session pooler*, porta 5432; troque `[YOUR-PASSWORD]` pela senha do banco).
 
@@ -98,12 +102,20 @@ O script:
 
 > `backups/` e `*.dump` estão no `.gitignore` — o dump **nunca** vai para o Git.
 
-### 6.2 Backup do Storage (manual por enquanto)
+### 6.2 Backup do Storage — script pronto
 
-- **Agora:** Supabase → **Storage** → abrir cada bucket → baixar os arquivos (ou usar o botão de download do bucket).
-- **Alternativa:** replicação via protocolo S3 do Supabase / `rclone` — **não testado** neste projeto.
+Pré-requisito: `.env` com `NEXT_PUBLIC_SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY`.
+
+```powershell
+node scripts/backup-storage.mjs
+# ou apenas alguns buckets
+node scripts/backup-storage.mjs --buckets=portfolio,client-files
+```
+
+- Baixa recursivamente todos os arquivos para `backups/storage/<AAAAMMDD-HHMMSS>/<bucket>/...`.
 - Frequência sugerida: **semanal** (ou após cada entrega importante).
 - Preserve os caminhos: a tabela `files.storage_path` aponta para o caminho dentro do bucket.
+- Alternativa manual: Supabase → **Storage** → baixar cada bucket.
 
 ### 6.3 Agendamento
 

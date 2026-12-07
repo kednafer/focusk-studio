@@ -55,6 +55,18 @@ npx tsx scripts/promote-admin.ts --email=voce@seudominio.com
 - Login em `/admin` deve funcionar para o e-mail promovido.
 - Considerar adicionar o e-mail em `ADMIN_EMAILS` no painel de variáveis do deploy (guia em `.env.example`).
 
+## `setup-backup-tools.ps1`
+
+Instala o `pg_dump`/`psql` **sem administrador**, baixando o pacote oficial de binários do PostgreSQL e extraindo em `%LOCALAPPDATA%\focusk-tools\pgsql\bin` (já instalado nesta máquina).
+
+```powershell
+./scripts/setup-backup-tools.ps1
+```
+
+- Não requer administrador, baixa ~315 MB uma única vez.
+- Adiciona a pasta ao PATH do usuário.
+- Idempotente: se o `pg_dump` já existir, não faz nada.
+
 ## `backup.ps1`
 
 Gera backup completo do banco (schema + dados) em formato comprimido e aplica retenção local.
@@ -72,7 +84,7 @@ $env:DATABASE_URL = "postgresql://postgres.SEUREF:SENHA@aws-0-sa-east-1.pooler.s
 
 ### Pré-requisitos
 
-1. `pg_dump` no PATH (`winget install PostgreSQL.PostgreSQL`).
+1. `pg_dump` disponível — rode `./scripts/setup-backup-tools.ps1` (instalação portátil) ou tenha o PostgreSQL client instalado. O script também detecta automaticamente a pasta portátil em `%LOCALAPPDATA%\focusk-tools\pgsql\bin`.
 2. `DATABASE_URL` (Supabase → Project Settings → Database → Connection string → URI, modo *Session pooler*).
 
 ### O que faz
@@ -90,6 +102,32 @@ pg_restore --dbname "$DATABASE_URL" --no-owner --no-privileges "backups/focusk-A
 ```
 
 Passo a passo completo: [`docs/recuperacao.md`](../docs/recuperacao.md).
+
+## `backup-storage.mjs`
+
+Baixa **todos os arquivos** dos buckets do Supabase Storage para uma pasta local com data/hora.
+
+### Uso
+
+```powershell
+node scripts/backup-storage.mjs
+node scripts/backup-storage.mjs --buckets=portfolio,client-files
+```
+
+### Pré-requisitos
+
+1. `.env` com `NEXT_PUBLIC_SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` preenchidos.
+2. Node 20+ (o script usa `fetch` nativo).
+
+### O que faz
+
+- Lista os buckets existentes (ou os informados em `--buckets`).
+- Percorre pastas recursivamente e baixa cada arquivo para
+  `backups/storage/<AAAAMMDD-HHMMSS>/<bucket>/<caminho>`.
+- Mostra progresso, tamanho total e falhas por arquivo.
+
+> A chave secreta é lida apenas do `.env` local e nunca é impressa. A pasta
+> `backups/` está no `.gitignore`.
 
 ## Novos scripts
 
