@@ -68,7 +68,12 @@ export function SelectedWork({
             >
               <div className="relative">
                 <div className="transition-transform duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]">
-                  <ProjectCover project={hero} priority />
+                  <ProjectCover
+                    project={hero}
+                    priority
+                    sizes="(max-width: 1024px) 100vw, 1200px"
+                    showMeta={false}
+                  />
                 </div>
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-graphite/80 via-graphite/10 to-transparent opacity-90" />
                 <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-4 p-6 md:p-10">

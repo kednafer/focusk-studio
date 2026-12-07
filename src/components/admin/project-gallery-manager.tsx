@@ -162,8 +162,9 @@ export function ProjectGalleryManager({
           <div>
             <p className="font-semibold">Enviar imagens para a galeria</p>
             <p className="mt-1 text-xs text-graphite-500">
-              JPG, PNG, WEBP, AVIF, GIF ou SVG · até {MAX_UPLOAD_LABEL} cada. A primeira
-              imagem vira a capa automaticamente.
+              JPG, PNG, WEBP, AVIF, GIF ou SVG · até {MAX_UPLOAD_LABEL} cada (o limite
+              final é o do projeto Supabase — Free: 50 MB). A primeira imagem vira a capa
+              automaticamente.
             </p>
           </div>
           <button

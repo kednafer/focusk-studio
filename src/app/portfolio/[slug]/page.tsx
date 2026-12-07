@@ -81,7 +81,13 @@ export default async function ProjectPage({ params }: Params) {
       {/* Capa */}
       <section className="container-page -mt-8 md:-mt-12">
         <Reveal>
-          <ProjectCover project={project} priority className="aspect-[16/9] w-full" />
+          <ProjectCover
+            project={project}
+            priority
+            sizes="100vw"
+            showMeta={false}
+            className="aspect-[16/9] w-full"
+          />
         </Reveal>
       </section>
 

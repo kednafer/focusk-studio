@@ -30,11 +30,17 @@ const PALETTES = [
 export function ProjectCover({
   project,
   priority = false,
+  sizes = "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw",
+  showMeta = true,
   className = "",
 }: {
   project: PortfolioProject;
   /** true = imagem principal (LCP) da página. */
   priority?: boolean;
+  /** Dica de tamanho para o otimizador de imagem do Next. */
+  sizes?: string;
+  /** Exibe categoria/ano sobre a imagem (desligue quando houver overlay próprio). */
+  showMeta?: boolean;
   className?: string;
 }) {
   const hasOwnAspect = /(^|\s)aspect-/.test(className);
@@ -49,20 +55,24 @@ export function ProjectCover({
           src={project.coverUrl}
           alt={`Capa do projeto ${project.name}`}
           fill
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          sizes={sizes}
           className="object-cover"
           preload={priority}
         />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-graphite/75 via-graphite/10 to-transparent"
-        />
-        <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 text-white">
-          <span className="label-mono rounded-full bg-orange px-3 py-1.5">
-            {project.category ?? "Projeto"}
-          </span>
-          <span className="label-mono text-white/80">{project.year}</span>
-        </div>
+        {showMeta && (
+          <>
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-t from-graphite/75 via-graphite/10 to-transparent"
+            />
+            <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 text-white">
+              <span className="label-mono rounded-full bg-orange px-3 py-1.5">
+                {project.category ?? "Projeto"}
+              </span>
+              <span className="label-mono text-white/80">{project.year}</span>
+            </div>
+          </>
+        )}
       </div>
     );
   }
@@ -162,17 +172,19 @@ export function ProjectCover({
       </div>
 
       {/* Rodapé da capa */}
-      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5">
-        <span
-          className="label-mono rounded-full px-3 py-1.5"
-          style={{ backgroundColor: palette.accent, color: "#FFFFFF" }}
-        >
-          {project.category ?? "Projeto"}
-        </span>
-        <span className="label-mono" style={{ opacity: 0.7 }}>
-          {project.year}
-        </span>
-      </div>
+      {showMeta && (
+        <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5">
+          <span
+            className="label-mono rounded-full px-3 py-1.5"
+            style={{ backgroundColor: palette.accent, color: "#FFFFFF" }}
+          >
+            {project.category ?? "Projeto"}
+          </span>
+          <span className="label-mono" style={{ opacity: 0.7 }}>
+            {project.year}
+          </span>
+        </div>
+      )}
     </div>
   );
 }
