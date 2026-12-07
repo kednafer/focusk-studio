@@ -1,11 +1,13 @@
+import Image from "next/image";
 import type { PortfolioProject } from "@/lib/data/portfolio";
 
 /**
- * Capa procedural dos projetos.
+ * Capa visual dos projetos.
  *
- * Quando não há imagem real cadastrada, o projeto recebe uma composição
- * autoral gerada a partir do próprio slug — sem fotos fictícias e sem
- * simular trabalho que não existe.
+ * Quando o projeto tem uma imagem real cadastrada (galeria do painel), ela é
+ * exibida com recorte editorial. Sem imagem, o projeto recebe uma composição
+ * autoral gerada a partir do próprio slug — sem fotos fictícias e sem simular
+ * trabalho que não existe.
  */
 
 function hash(input: string): number {
@@ -31,9 +33,40 @@ export function ProjectCover({
   className = "",
 }: {
   project: PortfolioProject;
+  /** true = imagem principal (LCP) da página. */
   priority?: boolean;
   className?: string;
 }) {
+  const hasOwnAspect = /(^|\s)aspect-/.test(className);
+  const frame = `relative w-full overflow-hidden rounded-[var(--radius-card)] ${
+    hasOwnAspect ? "" : "aspect-[4/3]"
+  } ${className}`;
+
+  if (project.coverUrl) {
+    return (
+      <div className={frame}>
+        <Image
+          src={project.coverUrl}
+          alt={`Capa do projeto ${project.name}`}
+          fill
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          className="object-cover"
+          preload={priority}
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-t from-graphite/75 via-graphite/10 to-transparent"
+        />
+        <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 text-white">
+          <span className="label-mono rounded-full bg-orange px-3 py-1.5">
+            {project.category ?? "Projeto"}
+          </span>
+          <span className="label-mono text-white/80">{project.year}</span>
+        </div>
+      </div>
+    );
+  }
+
   const seed = hash(project.slug);
   const palette = PALETTES[seed % PALETTES.length];
   const variant = seed % 3;
@@ -47,7 +80,7 @@ export function ProjectCover({
 
   return (
     <div
-      className={`relative aspect-[4/3] w-full overflow-hidden rounded-[var(--radius-card)] ${className}`}
+      className={frame}
       style={{ backgroundColor: palette.bg, color: palette.fg }}
       role="img"
       aria-label={`Capa do projeto ${project.name}`}

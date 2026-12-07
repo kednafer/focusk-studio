@@ -44,6 +44,17 @@ export function extensionOf(name: string): string {
   return base.slice(dot + 1).toLowerCase();
 }
 
+const IMAGE_EXTENSIONS = new Set(["jpg", "jpeg", "png", "webp", "avif", "gif", "svg"]);
+
+/**
+ * A galeria do portfólio aceita apenas imagens. O MIME pode vir vazio em
+ * alguns navegadores, então a extensão serve como segunda checagem.
+ */
+export function isImageUpload(file: { name: string; type?: string | null }): boolean {
+  if (file.type && file.type.startsWith("image/")) return true;
+  return IMAGE_EXTENSIONS.has(extensionOf(file.name));
+}
+
 /** Remove caminhos e caracteres inseguros do nome usado no storage. */
 export function safeFileName(raw: string): string {
   const base = (raw.split(/[\\/]/).pop() ?? "arquivo").trim();

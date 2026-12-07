@@ -21,6 +21,7 @@ de incidente. Estado verificado em **07/12/2026**, com o site em produção.
 | Chave pública no navegador | ✅ | apenas `sb_publishable_...` (verificado no bundle) |
 | Download por URL assinada (5 min) | ✅ | `/api/client/files/[id]/download` |
 | Upload de qualquer tipo, direto ao Storage (URL assinada) | ✅ | `upload-url` + `complete`; bucket privado, download sempre como anexo |
+| Galeria pública do portfólio separada | ✅ | bucket `portfolio` (público) + `project_images` (escrita só admin); arquivos de cliente continuam privados |
 | Limite de corpo da Vercel (~4,5 MB) contornado | ✅ | bytes não passam pela função serverless |
 | Rate limit nas rotas sensíveis | ✅ | `rateLimit()` (em memória) |
 | Auditoria append-only | ✅ | `audit_logs` + painel `/admin/auditoria` |

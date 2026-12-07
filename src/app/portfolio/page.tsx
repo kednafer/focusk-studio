@@ -18,12 +18,26 @@ const STATUS_LABEL: Record<string, string> = {
   archived: "Arquivado",
 };
 
-export default async function PortfolioPage() {
-  const { projects, notice, source } = await getPublishedProjects();
+export default async function PortfolioPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ categoria?: string | string[] }>;
+}) {
+  const params = searchParams ? await searchParams : {};
+  const rawCategory = Array.isArray(params.categoria)
+    ? params.categoria[0]
+    : params.categoria;
+  const selectedCategory = rawCategory?.trim() || null;
+
+  const { projects: allProjects, notice, source } = await getPublishedProjects();
 
   const categories = Array.from(
-    new Set(projects.map((p) => p.category).filter(Boolean)),
+    new Set(allProjects.map((p) => p.category).filter(Boolean)),
   ) as string[];
+
+  const projects = selectedCategory
+    ? allProjects.filter((project) => project.category === selectedCategory)
+    : allProjects;
 
   return (
     <div className="bg-bone">
@@ -53,11 +67,31 @@ export default async function PortfolioPage() {
           {categories.length > 0 && (
             <ul className="mt-10 flex flex-wrap gap-2">
               <li>
-                <span className="chip bg-graphite text-white">Todos</span>
+                <Link
+                  href="/portfolio"
+                  aria-current={selectedCategory ? undefined : "page"}
+                  className={`chip transition-colors ${
+                    selectedCategory
+                      ? "bg-white hover:bg-graphite/10"
+                      : "bg-graphite text-white"
+                  }`}
+                >
+                  Todos
+                </Link>
               </li>
               {categories.map((c) => (
                 <li key={c}>
-                  <span className="chip bg-white">{c}</span>
+                  <Link
+                    href={`/portfolio?categoria=${encodeURIComponent(c)}`}
+                    aria-current={selectedCategory === c ? "page" : undefined}
+                    className={`chip transition-colors ${
+                      selectedCategory === c
+                        ? "bg-graphite text-white"
+                        : "bg-white hover:bg-graphite/10"
+                    }`}
+                  >
+                    {c}
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -69,12 +103,19 @@ export default async function PortfolioPage() {
         <div className="container-page">
           {projects.length === 0 ? (
             <div className="rounded-[var(--radius-card)] border border-dashed border-graphite/25 bg-white p-14 text-center">
-              <p className="text-title">Nenhum projeto publicado</p>
-              <p className="mx-auto mt-3 max-w-md text-graphite-600">
-                Assim que um projeto for liberado para publicação, ele aparece aqui.
+              <p className="text-title">
+                {selectedCategory ? "Nada nesta categoria" : "Nenhum projeto publicado"}
               </p>
-              <Link href="/" className="btn btn-ghost mt-7">
-                Voltar ao início
+              <p className="mx-auto mt-3 max-w-md text-graphite-600">
+                {selectedCategory
+                  ? "Ainda não há trabalhos publicados nesta categoria. Veja todos os projetos."
+                  : "Assim que um projeto for liberado para publicação, ele aparece aqui."}
+              </p>
+              <Link
+                href={selectedCategory ? "/portfolio" : "/"}
+                className="btn btn-ghost mt-7"
+              >
+                {selectedCategory ? "Ver todos os projetos" : "Voltar ao início"}
               </Link>
             </div>
           ) : (

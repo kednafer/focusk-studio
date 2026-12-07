@@ -1,5 +1,6 @@
 import "server-only";
 import { adminDb, type AdminDb } from "@/lib/data/admin-db";
+import { portfolioPublicUrl } from "@/lib/storage-url";
 import type {
   Approval,
   AuditLog,
@@ -313,6 +314,20 @@ export type ProjectDetail = {
   folders: FolderRow[];
   files: FileRow[];
   approvals: ApprovalRow[];
+  images: ProjectImageRow[];
+  /** false quando a migration 0009 ainda não foi aplicada. */
+  galleryReady: boolean;
+};
+
+export type ProjectImageRow = {
+  id: string;
+  project_id: string;
+  storage_path: string;
+  alt: string | null;
+  sort_order: number;
+  created_at: string;
+  /** URL pública; null se o Supabase não estiver configurado no ambiente. */
+  url: string | null;
 };
 
 export async function getProjectDetail(id: string): Promise<QueryResult<ProjectDetail>> {
@@ -386,6 +401,30 @@ export async function getProjectDetail(id: string): Promise<QueryResult<ProjectD
     const { clients: _ignored, ...project } = raw;
     void _ignored;
 
+    // Galeria (migration 0009). Ausência da tabela não derruba a página.
+    const imagesResult = await db
+      .from("project_images")
+      .select("id, project_id, storage_path, alt, sort_order, created_at")
+      .eq("project_id", id)
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: true });
+
+    if (imagesResult.error && imagesResult.error.code !== "42P01") {
+      console.warn("[FOCUSK] Falha ao ler a galeria:", imagesResult.error.message);
+    }
+
+    const images = ((imagesResult.data ?? []) as Array<Record<string, unknown>>).map(
+      (image) => ({
+        id: image.id as string,
+        project_id: image.project_id as string,
+        storage_path: image.storage_path as string,
+        alt: (image.alt as string | null) ?? null,
+        sort_order: (image.sort_order as number) ?? 0,
+        created_at: image.created_at as string,
+        url: portfolioPublicUrl(image.storage_path as string),
+      }),
+    );
+
     return {
       state: "ok",
       data: {
@@ -397,6 +436,8 @@ export async function getProjectDetail(id: string): Promise<QueryResult<ProjectD
         })),
         files,
         approvals,
+        images,
+        galleryReady: !imagesResult.error,
       },
     };
   });

@@ -51,6 +51,7 @@ Arquivos em `supabase/migrations/`:
 | `0006_setup_completo.sql` | instalação consolidada (schema + RLS + funções + seed opcional) para o SQL Editor |
 | `0007_fix_profile_guard.sql` | permite `service_role`/migrações na guarda de `profiles` |
 | `0008_any_file_upload.sql` | remove restrições de tipo e tamanho do bucket `client-files` (aceita qualquer arquivo) |
+| `0009_project_gallery.sql` | galeria visual dos projetos (`project_images`) + capa no portfólio público |
 
 `npm run db:reset` aplica tudo do zero (apaga dados locais do projeto — use com cuidado).
 

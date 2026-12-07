@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProject, getPublishedProjects } from "@/lib/data/portfolio";
 import { ProjectCover } from "@/components/portfolio/project-cover";
+import { ProjectGallery } from "@/components/portfolio/project-gallery";
 import { Reveal } from "@/components/motion/reveal";
 
 type Params = { params: Promise<{ slug: string }> };
@@ -31,6 +32,9 @@ export default async function ProjectPage({ params }: Params) {
   const { projects } = await getPublishedProjects();
   const index = projects.findIndex((p) => p.slug === project.slug);
   const next = projects[(index + 1) % projects.length];
+
+  // A capa já aparece no topo; a galeria mostra os demais registros visuais.
+  const galleryImages = project.images.filter((image) => image.url !== project.coverUrl);
 
   return (
     <article className="bg-bone">
@@ -113,6 +117,23 @@ export default async function ProjectPage({ params }: Params) {
             )}
           </div>
         </div>
+
+        {/* Galeria visual */}
+        {galleryImages.length > 0 && (
+          <div className="mt-16 border-t border-graphite/10 pt-12">
+            <Reveal>
+              <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+                <h2 className="text-title">Galeria</h2>
+                <p className="label-mono text-graphite-500">
+                  clique para ampliar
+                </p>
+              </div>
+            </Reveal>
+            <Reveal delay={80}>
+              <ProjectGallery images={galleryImages} />
+            </Reveal>
+          </div>
+        )}
 
         {/* Entregáveis */}
         {project.deliverables.length > 0 && (

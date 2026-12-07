@@ -5,6 +5,7 @@ import { FileActions } from "@/components/admin/file-actions";
 import { FolderForm } from "@/components/admin/folder-form";
 import { formatDate, formatDateTime } from "@/components/admin/format";
 import { ProjectForm } from "@/components/admin/project-form";
+import { ProjectGalleryManager } from "@/components/admin/project-gallery-manager";
 import { PublishToggle } from "@/components/admin/publish-toggle";
 import { UploadForm } from "@/components/admin/upload-form";
 import {
@@ -65,7 +66,7 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
     );
   }
 
-  const { project, client, folders, files, approvals } = result.data;
+  const { project, client, folders, files, approvals, images, galleryReady } = result.data;
   const pendingApprovals = approvals.filter((approval) => approval.status === "pending");
 
   const [clientOptions, categoryOptions] = await Promise.all([
@@ -167,6 +168,25 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
           )}
         </Panel>
       </div>
+
+      <Panel
+        title={`Galeria visual (${images.length})`}
+        description="Estas imagens montam o portfólio público do projeto. A capa aparece na home, na listagem e no topo do case."
+      >
+        <ProjectGalleryManager
+          projectId={project.id}
+          projectName={project.name}
+          images={images.map((image) => ({
+            id: image.id,
+            path: image.storage_path,
+            url: image.url,
+            alt: image.alt,
+            sort_order: image.sort_order,
+          }))}
+          coverUrl={project.cover_url}
+          ready={galleryReady}
+        />
+      </Panel>
 
       <Panel
         title={`Pastas (${folders.length})`}

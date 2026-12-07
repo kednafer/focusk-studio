@@ -104,6 +104,9 @@ Recebe eventos do gateway (`src/app/api/payments/webhook/route.ts`).
 | --- | --- | --- | --- |
 | GET/POST | `/api/admin/clients` (+ `PATCH`/`DELETE` em `[id]`) | CRUD de clientes (DELETE arquiva) | 401, 403, 409, 422 |
 | GET/POST | `/api/admin/projects` (+ `PATCH`/`DELETE` em `[id]`; `PATCH [id]/publish`) | CRUD e publicação de projetos | 401, 403, 404, 409, 422 |
+| POST | `/api/admin/projects/[id]/images/upload-url` | URL assinada para enviar imagem da galeria direto ao bucket público `portfolio` | 401, 403, 404, 413, 415, 422 |
+| POST | `/api/admin/projects/[id]/images` | confere a imagem enviada, grava em `project_images` e define a capa inicial | 401, 403, 404, 415, 422 |
+| PATCH/DELETE | `/api/admin/projects/[id]/images/[imageId]` | definir capa, texto alternativo ou remover imagem (apaga do Storage) | 401, 403, 404, 422 |
 | GET/POST | `/api/admin/categories` (+ `PATCH`/`DELETE` em `[id]`) | categorias de projeto e de arquivo | 401, 403, 404, 422 |
 | GET/POST | `/api/admin/folders` (+ `DELETE` em `[id]`) | pastas de projeto | 401, 403, 404, 422 |
 | GET | `/api/admin/files` | lista arquivos com filtros (busca, projeto, situação, cliente) | 401, 403 |
@@ -120,6 +123,8 @@ Recebe eventos do gateway (`src/app/api/payments/webhook/route.ts`).
 > Não há rota `/api/admin/status`: o estado das integrações é lido no servidor a partir de `configStatus()` (`src/lib/env.ts`) e exibido em `/admin/integracoes`.
 
 > **Upload de arquivos:** o painel usa `upload-url` → envio direto do navegador ao Supabase Storage → `complete`. Isso aceita **qualquer tipo** e arquivos grandes, sem o limite de ~4,5 MB de corpo das funções serverless da Vercel. O teto amigável é `NEXT_PUBLIC_MAX_UPLOAD_MB` (padrão 500) e o limite real é o do projeto Supabase (Project Settings → Storage).
+
+> **Galeria do portfólio:** imagens de projeto usam o mesmo envio direto, mas no bucket **público** `portfolio` e com caminho `projects/{project_id}/{nome-unico}`. A capa é `projects.cover_url`; a galeria é a tabela `project_images` (migration `0009`). O site público lê esses dados no servidor e exibe capa + galeria com lightbox.
 
 ### `/api/agent/**` — agente de IA (papel `admin`; ver [`agente-ia.md`](agente-ia.md))
 

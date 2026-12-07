@@ -1,8 +1,16 @@
 import "server-only";
 import { env } from "@/lib/env";
+import { portfolioPublicUrl } from "@/lib/storage-url";
 import { DEMO_PROJECTS, type DemoProject } from "@/lib/content/demo";
 
 export type ContentSource = "database" | "demo" | "empty";
+
+export type PortfolioImage = {
+  /** URL pública pronta para exibição. */
+  url: string;
+  /** Texto alternativo acessível. */
+  alt: string;
+};
 
 export type PortfolioProject = {
   slug: string;
@@ -16,6 +24,8 @@ export type PortfolioProject = {
   year: string;
   accent: string;
   coverUrl: string | null;
+  /** Galeria visual do case (mockups, aplicações, detalhes). */
+  images: PortfolioImage[];
   deliverables: string[];
   process: { step: string; title: string; text: string }[];
   published: boolean;
@@ -59,7 +69,7 @@ export async function getPublishedProjects(): Promise<PortfolioResult> {
 
     const { data, error } = await supabase
       .from("projects")
-      .select("slug, name, summary, description, category, tags, status, accent_color, cover_url, published, created_at, delivered_at, clients(name)")
+      .select("id, slug, name, summary, description, category, tags, status, accent_color, cover_url, published, created_at, delivered_at, clients(name)")
       .eq("published", true)
       .order("sort_order", { ascending: false });
 
@@ -72,7 +82,39 @@ export async function getPublishedProjects(): Promise<PortfolioResult> {
       };
     }
 
-    const projects = (data ?? []).map((row) => {
+    const rows = data ?? [];
+
+    // Galeria é opcional: se a migration 0009 ainda não foi aplicada, o site
+    // continua funcionando com as capas procedurais em vez de quebrar.
+    const imagesByProject = new Map<string, PortfolioImage[]>();
+    const projectIds = rows.map((row) => row.id as string).filter(Boolean);
+    if (projectIds.length > 0) {
+      const imagesResult = await supabase
+        .from("project_images")
+        .select("project_id, storage_path, alt, sort_order")
+        .in("project_id", projectIds)
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: true });
+
+      if (imagesResult.error) {
+        console.warn(
+          "[FOCUSK] Galeria indisponível (rode a migration 0009):",
+          imagesResult.error.message,
+        );
+      } else {
+        for (const image of imagesResult.data ?? []) {
+          const url = portfolioPublicUrl(image.storage_path as string);
+          if (!url) continue;
+
+          const projectId = image.project_id as string;
+          const list = imagesByProject.get(projectId) ?? [];
+          list.push({ url, alt: (image.alt as string | null) ?? "" });
+          imagesByProject.set(projectId, list);
+        }
+      }
+    }
+
+    const projects = rows.map((row) => {
       // PostgREST devolve relação to-one como objeto ou array, dependendo da
       // configuração — normalizamos sem assumir forma.
       const relation = row.clients as unknown as
@@ -82,6 +124,12 @@ export async function getPublishedProjects(): Promise<PortfolioResult> {
       const client = Array.isArray(relation)
         ? (relation[0]?.name ?? "")
         : (relation?.name ?? "");
+
+      const images = (imagesByProject.get(row.id as string) ?? []).map((image) => ({
+        ...image,
+        alt: image.alt || `Projeto ${row.name}`,
+      }));
+
       return {
         slug: row.slug,
         client,
@@ -93,7 +141,8 @@ export async function getPublishedProjects(): Promise<PortfolioResult> {
         status: row.status,
         year: String(row.delivered_at ?? row.created_at ?? "").slice(0, 4),
         accent: row.accent_color ?? "#F94B20",
-        coverUrl: row.cover_url,
+        coverUrl: (row.cover_url as string | null) ?? images[0]?.url ?? null,
+        images,
         deliverables: [],
         process: [],
         published: row.published,
@@ -178,6 +227,7 @@ function fromDemo(d: DemoProject): PortfolioProject {
     year: d.year,
     accent: d.accent,
     coverUrl: null,
+    images: [],
     deliverables: d.deliverables,
     process: d.process,
     published: true,

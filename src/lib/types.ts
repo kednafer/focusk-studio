@@ -69,6 +69,16 @@ export interface Project {
   updated_at: string;
 }
 
+export interface ProjectImage {
+  id: string;
+  project_id: string;
+  storage_path: string;
+  alt: string | null;
+  sort_order: number;
+  created_by: string | null;
+  created_at: string;
+}
+
 export interface Folder {
   id: string;
   project_id: string;

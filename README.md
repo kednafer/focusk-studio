@@ -94,7 +94,7 @@ focusk-studio/
 ├─ docs/                 # documentação completa (em pt-BR)
 ├─ scripts/              # scripts operacionais (ex.: promote-admin.ts)
 ├─ supabase/
-│  └─ migrations/        # 0001_init · 0002_rls · 0003_storage · 0004_seed_demo · 0005_security_hardening · 0006_setup_completo · 0007_fix_profile_guard · 0008_any_file_upload
+│  └─ migrations/        # 0001_init · 0002_rls · 0003_storage · 0004_seed_demo · 0005_security_hardening · 0006_setup_completo · 0007_fix_profile_guard · 0008_any_file_upload · 0009_project_gallery
 └─ src/
    ├─ proxy.ts           # proxy do Next 16: renova sessão e protege /admin e /cliente
    ├─ app/
